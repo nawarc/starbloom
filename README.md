@@ -13,6 +13,7 @@
   <a href="#install">Install</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#requirements-and-limitations">Requirements</a> ·
+  <a href="#testing">Testing</a> ·
   <a href="#العربية">العربية</a>
 </p>
 
@@ -66,10 +67,16 @@ Or upload the complete `skills/starbloom` folder as a skill in Claude.
 - Progress reflects completed task steps, not token-by-token internal reasoning.
 - Other assistants are not currently supported or tested.
 
+## Testing
+
+Use the [manual validation checklist](docs/TESTING.md) to check quick-request skipping, artifact startup, real progress updates, completion, database-unavailable behavior, and the `no tree` opt-out in a Claude environment.
+
 ## Project structure
 
 ```text
 starbloom/
+├── docs/
+│   └── TESTING.md
 ├── skills/
 │   └── starbloom/
 │       ├── SKILL.md
