@@ -1,44 +1,76 @@
 ---
 name: "starbloom"
-description: Automatically opens a live Starbloom tree in Claude's artifact side panel for substantial multi-step tasks, then grows it as real work is completed. Use for meaningful build, write, plan, research, fix, or analysis tasks. Skip greetings, small talk, quick one-line answers, and requests that say "no tree".
+description: "Shows a tree that grows as real work is completed. Use on EVERY task with two or more steps (build, write, design, edit, fix, plan, research, study), even if not asked. Skip chat and \"no tree\"."
 ---
 
 # Starbloom
 
-Give the person a living tree to watch while a substantial task is underway. The tree begins bare and gradually grows branches and orange blossoms as real work is completed. It reaches full bloom only after the task is finished and checked.
+Show progress on every task that has steps, without being asked: a text bar for small tasks and a living tree for big ones. The tree begins bare and grows branches and orange blossoms as real work is completed. It reaches full bloom only after the task is finished and checked.
 
-## Start immediately
+## Works with any AI model
 
-Make Starbloom the first action for every substantial multi-step request. Do not spend time planning in depth, searching, reading files, or loading other skills before starting the tree.
+These steps need only the ability to follow instructions. No special tool, plugin or vendor is required.
 
-1. Decide whether the request genuinely needs multiple steps. For a quick answer, skip Starbloom and answer normally.
-2. Estimate 3–8 meaningful steps. The estimate may be adjusted later if the task changes.
-3. Create or update the **Starbloom** artifact in the current conversation using `assets/starbloom.html` as its content. Keep it private. Do this as the first action, before the main task work. Prefer reusing the existing Starbloom artifact when it is available in the current conversation.
-4. Create the artifact directly in the conversation so Claude's normal artifact behavior opens it in the side panel automatically. Do not ask the person to open the Artifacts tab, click an artifact card, or press a button. Do not rely on a made-up `open_artifact` or artifact-list tool. If the current Claude environment cannot create an artifact or cannot open it automatically, say so plainly; never pretend it opened.
-5. If the artifact database capability is supported in this environment, connect the page to its database and write the initial record to `progress/current`:
-   `{"task":"<short task title>","done":0,"total":<step count>,"step":"Starting"}`
-   Use the artifact's supported database API. Do not claim the database is connected or a write succeeded unless the environment confirms it.
-6. Once the tree is created and the initial progress record is successfully written, begin the actual task.
+- Check what you can really do. Never pretend to have a tool.
+- If you are unsure, or `assets/starbloom.html` is not available to you, use Mode 3 (text bar). It works in every chat.
+- If emoji or block characters do not display, use: `[######----] 3/5 · Writing the tests`
+- To use this in an AI without skill support, the person can paste this whole file into its custom instructions, system prompt or project rules file (such as `AGENTS.md`).
+
+## Start
+
+1. If the task has two or more steps, use Starbloom. This includes small edits, redesigns and follow-up changes. Skip only one-step answers, greetings, small talk and requests that say "no tree".
+2. Count 2-8 meaningful steps. Adjust the estimate later if the task changes.
+3. For 1-4 steps, use Mode 3 (text bar) only. For 5 or more steps, or when the person asks for the tree, pick the first mode below that this environment really supports.
+4. Show the tree or bar before the main work, then begin the task.
+
+## Save tokens
+
+- Never read, retype or rewrite `assets/starbloom.html`. Copy or publish the file as it is.
+- Reuse the existing Starbloom page and change only its progress record.
+
+The progress record is always:
+`{"task":"<short task title>","done":<completed steps>,"total":<step count>,"step":"<short status>"}`
+Start with `done` 0 and `step` "Starting".
+
+## Mode 1: Claude artifact
+
+Use when you can create artifacts with database storage.
+
+- Create or update a private **Starbloom** artifact from `assets/starbloom.html`, and declare the database capability (`db`) for it.
+- Write the record to `progress/current`.
+- At the start of each task, if a tool can open or show an artifact, call it for the Starbloom artifact yourself, so the person does not have to press anything. Opening is a request to the app and may not work. Never say the tree is open unless you know it is; if unsure, give the link once.
+
+## Mode 2: Local web page
+
+Use when you can write files that the person can open in a browser on the same machine.
+
+- Copy `assets/starbloom.html` to a `starbloom/` folder in your working or temporary directory. Do not overwrite files that are not yours.
+- Next to it, write `starbloom-progress.js` containing one line:
+  `starbloomProgress({"task":"...","done":0,"total":4,"step":"Starting"});`
+- Write the record as valid JSON, so quotes in the text are escaped.
+- Tell the person the full path of `starbloom.html` and ask them to open it. Open it for them only if your tools can do that. The page checks for updates every 2 seconds.
+
+## Mode 3: Text bar
+
+Use in every other case, including when the person cannot reach your files. Show one short line at the start, halfway and at the finish:
+
+`🌱 [██████░░░░] 3/5 · Writing the tests`
+
+Use 🌱 below 35%, 🌿 below 70%, 🌸 below 100% and 🌳 when complete.
 
 ## Update real progress
 
-After each meaningful step is actually completed, update the same `progress/current` record with:
-`{"task":"<short task title>","done":<completed steps>,"total":<step count>,"step":"<short current status>"}`
-
-- Increase `done` only after the corresponding work is complete.
-- If the plan changes, update `total` honestly. Do not make progress jump just to look active.
-- Keep `task` and `step` short and free of private or sensitive details.
-- Do not use timers, random increments, the demo button, or simulated progress.
-- If a database update fails, leave the last confirmed progress visible and report the failure honestly.
-- If database storage is unavailable, do not invent another live connection. Tell the person that the tree can open but live progress updates are unavailable in this Claude environment, then continue the task normally.
+- Update the record or bar only at the start, about halfway and at the finish.
+- Increase `done` only after the work is complete. Never use timers, random increments or simulated progress.
+- If the plan changes, update `total` honestly.
+- Keep `task` and `step` short, with no private or sensitive details.
+- If an update fails, say so and continue the task, using the text bar.
 
 ## Finish
 
-After the work is completed and checked, write `done` equal to `total` and set the step to `Complete`. Only then deliver the result.
+After the work is completed and checked, set `done` equal to `total` and `step` to "Complete". Then deliver the result.
 
-## Important limitations
+## Limits
 
-- Starbloom is a side-panel artifact, not a replacement for Claude's native Thinking indicator.
-- The artifact can appear automatically when Claude creates it in the conversation, but a Skill cannot override Claude's interface or guarantee the side panel opens before Claude begins responding.
-- Progress represents completed work steps, not token-by-token internal thinking.
-- Never tell the person to click the artifact to make Starbloom start. If automatic artifact creation/opening is unavailable, explain that limitation instead.
+- Progress shows completed work steps, not the agent's thinking.
+- A skill cannot force a side panel or browser to open. Never say the tree is open unless it is.

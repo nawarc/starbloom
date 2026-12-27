@@ -57,18 +57,30 @@ let last=0;
 function loop(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;shown=still?target:shown+Math.max(-dt*12,Math.min(dt*12,target-shown));frame(ms);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function set(v){target=v;label()}
+function show(d){
+  const total=Number(d&&d.total)||0;
+  if(total<=0){$("step").textContent="Waiting for valid progress data…";return;}
+  const done=Math.max(0,Math.min(total,Number(d.done)||0));
+  $("task").textContent=String(d.task||"Task");
+  $("step").textContent=done+" / "+total+(d.step?" · "+d.step:"");
+  set(done/total*100);
+}
+// Without a Claude database, read starbloom-progress.js from the same folder every 2 seconds.
+function watchFile(){
+  window.starbloomProgress=show;
+  $("step").textContent="Waiting for the first progress update…";
+  const poll=()=>{const t=document.createElement("script");t.src="starbloom-progress.js?t="+Date.now();
+    t.onload=t.onerror=()=>{t.remove();setTimeout(poll,2000)};document.head.appendChild(t)};
+  poll();
+}
 (async()=>{
+  if(!window.claude){watchFile();return;}
   try {
-    const db=window.claude?await claude.use("db"):null;
+    const db=await claude.use("db");
     if(!db){$("step").textContent="Live progress storage is unavailable in this artifact.";return;}
     db.doc("progress/current").onSnapshot(snap=>{
       if(!snap.exists){$("step").textContent="Waiting for the first progress update…";return;}
-      const d=snap.data(),total=Number(d.total)||0;
-      if(total<=0){$("step").textContent="Waiting for valid progress data…";return;}
-      const done=Math.max(0,Math.min(total,Number(d.done)||0));
-      $("task").textContent=String(d.task||"Task");
-      $("step").textContent=done+" / "+total+(d.step?" · "+d.step:"");
-      set(done/total*100);
+      show(snap.data());
     },()=>{$("step").textContent="Live progress connection failed.";});
   } catch(e) {
     $("step").textContent="Live progress storage is unavailable in this artifact.";
