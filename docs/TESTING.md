@@ -20,7 +20,7 @@ This is a manual validation checklist for the Claude environment. It does not cl
 
 ### 2. Substantial task starts the tree
 
-1. Ask for a task that genuinely needs several steps, such as planning and implementing a small multi-file project.
+1. Ask for a task that needs 5 or more steps, such as planning and implementing a small multi-file project.
 2. Confirm that the assistant creates the Starbloom artifact before beginning the main work.
 3. Confirm that the initial progress record uses a short task title, `done: 0`, and a positive `total`.
 
@@ -49,7 +49,14 @@ This is a manual validation checklist for the Claude environment. It does not cl
 
 **Pass:** No fake progress or false success message is shown.
 
-### 6. User opts out
+### 6. Small task uses the text bar
+
+1. Ask for a task with 2-4 steps.
+2. Confirm that only a short text bar appears, at the start, about halfway and at the finish.
+
+**Pass:** No tree page is created.
+
+### 7. User opts out
 
 1. Ask for a substantial task and include the phrase `no tree`.
 2. Confirm that Starbloom is skipped for that request.

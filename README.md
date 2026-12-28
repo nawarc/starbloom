@@ -27,7 +27,7 @@ It is designed to make progress easier to follow—not to replace Claude's statu
 
 ## How it works
 
-1. **Starts quietly:** for a substantial multi-step task, Starbloom opens with a bare tree on a winter night.
+1. **Picks a size:** tasks with 1-4 steps show a short text bar. Tasks with 5 or more steps, or a request for the tree, open a bare tree on a winter night.
 2. **Grows with completed work:** branches and warm light appear as meaningful steps are actually finished.
 3. **Comes into bloom:** blossoms and fireflies appear at later progress milestones.
 4. **Finishes honestly:** the tree reaches full bloom only when the task is complete and checked.
@@ -60,12 +60,12 @@ Or upload the complete `skills/starbloom` folder as a skill in Claude.
 
 ## Requirements and limitations
 
-- Built for **Claude** and its artifact experience.
-- Live progress updates require the artifact database capability used by the skill.
-- If that capability is unavailable, the artifact cannot receive live progress updates; the skill should explain this rather than pretend it is connected.
+- Three modes: a Claude artifact tree, a local web page tree, or a text bar that works in any chat.
+- To save tokens, progress updates only at the start, about halfway and at the finish.
+- Live updates in the Claude artifact require the artifact database capability. Without it, the skill uses another mode and never pretends it is connected.
 - Starbloom is an artifact shown alongside the conversation. It does not replace Claude's native Thinking indicator.
 - Progress reflects completed task steps, not token-by-token internal reasoning.
-- Other assistants are not currently supported or tested.
+- Other assistants can follow the instructions, but the animated tree may not appear there.
 
 ## Testing
 
@@ -111,8 +111,9 @@ See the repository's license file for usage terms.
 ### شلون تشتغل؟
 
 - تتخطى الأسئلة السريعة والمحادثات البسيطة.
+- المهام من خطوة إلى 4 خطوات يظهر لها شريط نصي، والشجرة للمهام من 5 خطوات فأكثر أو عند طلبها.
 - تبدأ عند وجود مهمة تحتاج عدة خطوات فعلية.
 - يتغير شكل الشجرة بعد إنجاز الخطوات، مو لمجرد مرور الوقت.
-- تحتاج دعم Claude Artifacts وقاعدة بيانات الـ Artifact حتى تعمل تحديثات التقدم المباشرة.
+- الشجرة داخل Claude تحتاج دعم Artifacts وقاعدة بياناتها، وبدونها تستخدم صفحة محلية أو شريطاً نصياً.
 
 **ملاحظة:** Starbloom ما تعرض التفكير الداخلي ولا تستبدل مؤشر Thinking الأصلي في Claude؛ هي وسيلة بصرية لمتابعة تقدم المهمة.
